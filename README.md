@@ -127,7 +127,7 @@ FaceUnlocker/
 ### 1. Clone & compile
 
 ```bash
-git clone https://github.com/raidingrain69/Face.git
+git clone https://github.com/raidingrain6/Face.git
 cd Face
 mvn clean package -DskipTests
 ```
