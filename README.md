@@ -45,7 +45,7 @@ Face works offline and never sends anything anywhere. No pictures are saved. It 
 
 ## How well it works
 
-I tested the recognition on [Labeled Faces in the Wild](https://en.wikipedia.org/wiki/Labeled_Faces_in_the_Wild), a public set of news photos. With 610 people learned from three photos each:
+I tested the recognition on [Labeled Faces in the Wild](https://inria.hal.science/inria-00321923), a public set of news photos. With 610 people learned from three photos each:
 
 | | |
 |---|---|
