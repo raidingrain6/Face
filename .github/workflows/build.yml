@@ -1,0 +1,26 @@
+name: Build
+on:
+  push: { branches: [main], tags: ['v*'] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet test tests/Face.Tests --filter "Category!=Desktop"
+      - run: dotnet publish src/Face -c Release -o out
+      - uses: actions/upload-artifact@v4
+        with: { name: Face, path: out/Face.exe }
+  release:                                   # a tag such as v2.0.0 becomes a download
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: Face }
+      - run: sha256sum Face.exe > Face.exe.sha256 && gh release create "$GITHUB_REF_NAME" Face.exe Face.exe.sha256 --repo "$GITHUB_REPOSITORY" --title "Face ${GITHUB_REF_NAME#v}" --generate-notes
+        env: { GH_TOKEN: '${{ github.token }}' }

@@ -1,0 +1,12 @@
+<Window x:Class="Face.UI.SetupWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource Win}" Title="Set up Face" Width="620" Height="720" MinWidth="520" MinHeight="660" WindowStartupLocation="CenterScreen" Icon="/Face;component/Assets/face.png">
+  <DockPanel Margin="36,30,36,26" LastChildFill="True">
+    <StackPanel DockPanel.Dock="Top" x:Name="Head"><TextBlock x:Name="Title_" Style="{StaticResource H1}"/><TextBlock x:Name="Lead" Style="{StaticResource Note}" Margin="0,8,0,24"/></StackPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,18,0,0" LastChildFill="False">
+      <TextBlock x:Name="Count" Style="{StaticResource Note}" VerticalAlignment="Center"/>
+      <Button x:Name="Next" DockPanel.Dock="Right" Style="{StaticResource Main}" Click="OnNext" MinWidth="120"/>
+      <Button x:Name="Skip" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Skip for now" Click="OnSkip"/>
+    </DockPanel>
+    <ContentControl x:Name="Body" Focusable="False"/>
+  </DockPanel>
+</Window>

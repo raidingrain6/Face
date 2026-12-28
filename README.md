@@ -1,239 +1,82 @@
-# AI Face Unlocker
+<p align="center"><img src="src/Face/Assets/face.png" width="96" alt=""></p>
+<h1 align="center">Face</h1>
+<p align="center">A bouncer for your apps. It only knows one face: yours.</p>
 
-A local, offline AI-powered application locker for Windows.  
-Restrict access to any `.exe` until your face is authenticated via webcam — no cloud, no subscription, 100% private.
+<p align="center"><img src="docs/card.png" width="300" alt="A lock card that says Diary is locked, with the camera picture in a ring and a PIN box"> &nbsp; <img src="docs/apps.png" width="480" alt="The list of locked apps"></p>
 
----
+You know when you hand someone your laptop "for one second" and suddenly they're in your chats? Face is for that.
 
-## Features
+Pick the apps you want locked. When one opens, a lock card takes its place until Face sees you. That usually takes a second or two, and there's a PIN for bad hair days and dark rooms.
 
-| Feature | Detail |
-|---------|--------|
-| 🔒 App locking | Monitor any executable; overlay a lock screen the moment it gains focus |
-| 📷 Offline face recognition | OpenCV LBPH algorithm — runs entirely on-device |
-| 📌 Fallback PIN | SHA-256 hashed PIN when the camera isn't available |
-| 🖥 Modern dashboard | JavaFX dark-theme UI with three tabs (Locked Apps · Face Registration · Access Log) |
-| 🔔 System tray | Runs silently in the background; right-click tray icon for quick controls |
-| 🚀 Auto-start | Optional Windows startup registry entry |
-| 📦 Standalone installer | NSIS + Launch4j produce a single `.exe` installer |
+## Get it
 
----
+1. Download **Face.exe** from [Releases](https://github.com/raidingrain6/Face/releases/latest). You need Windows 10 (version 2004 or newer) or Windows 11, and a webcam.
+2. Open it and press **Install**. No administrator rights needed.
+3. Choose a PIN, show it your face, pick your apps.
 
-## Recent Changes
+Windows may say it doesn't recognise the app, because I haven't paid for a certificate. Press **More info**, then **Run anyway**, or [build it yourself](#build-it-yourself).
 
-### UI Overhaul
-The dashboard and all dialogs have been redesigned with a new high-contrast Catppuccin-inspired dark theme:
+To remove it, use **Installed apps** in Windows Settings like for anything else.
 
-- **Buttons** are now clearly distinguishable — primary actions use vibrant purple (`#7c3aed`), destructive actions use bright red (`#ef4444`), and secondary actions use neutral gray.
-- **Progress bars** and **status labels** use distinct accent colours so feedback is immediately readable.
-- Tab headers, form fields, and table rows all have improved contrast against the dark background.
+## What it does
 
-### Face Registration Fix
-The face-capture flow in the **Register Face** dialog has been hardened:
+- **Locks any normal app**: chats, browsers, photos, games, Store apps.
+- **Spots photos.** If it isn't sure you're a real person, it asks you to turn your head. You can make it ask every time.
+- **Locks again by itself** when you've been away from an app, when you lock Windows, or when the PC sleeps. You choose how long.
+- **Guards itself.** Settings, pausing and quitting all need your face or PIN. If someone force-closes it, it comes back.
+- **Slows down guessing.** Five wrong PINs and you wait 30 seconds. Keep guessing and it grows to an hour.
+- **Keeps a list** of who got in and who didn't.
+- **Knows more than one face**, for glasses or for someone you trust.
 
-- **Thread-safety**: `lastFrame` (the most recent webcam frame held for snapshotting) is now accessed under a lock, eliminating a race condition where the background capture thread could release the Mat while the UI thread was cloning it — causing silent failures when the Capture button was pressed.
-- **Engine error feedback**: If the face-recognition engine fails to initialise (e.g. Haar cascade XML not found), the dialog now shows the error in the progress label and disables the Capture button instead of silently proceeding and crashing on first capture.
-- **Null-safe detector**: `FaceRecognitionEngine.detectFaces()` now returns an empty list immediately when the detector is `null` or not loaded, preventing a NullPointerException that would otherwise swallow capture attempts.
+<p align="center"><img src="docs/activity.png" width="410" alt="The activity page, listing unlocks and wrong tries"> <img src="docs/settings.png" width="410" alt="The settings page"></p>
 
----
+## What it can't do
 
-## Directory Structure
+Please read this bit. Face stops people who are being nosy. It doesn't stop someone who knows computers and has time alone with yours.
 
-```
-FaceUnlocker/
-├── pom.xml                          # Maven build (Java 17, JavaFX 21, OpenCV 4.9)
-├── launch4j-config.xml              # Wraps fat JAR → native Windows .exe
-├── installer/
-│   └── installer.nsi                # NSIS installer script
-└── src/
-    ├── main/
-    │   ├── java/com/faceunlocker/
-    │   │   ├── Main.java                        # Entry point; loads OpenCV
-    │   │   ├── FaceUnlockerApp.java              # JavaFX Application root
-    │   │   ├── engine/
-    │   │   │   ├── FaceRecognitionEngine.java    # Haar + LBPH offline recognition
-    │   │   │   └── CameraCapture.java            # Webcam capture (OpenCV VideoCapture)
-    │   │   ├── monitor/
-    │   │   │   └── ProcessMonitor.java           # Win32 foreground-window polling (JNA)
-    │   │   ├── ui/
-    │   │   │   ├── MainDashboard.java            # 3-tab JavaFX dashboard
-    │   │   │   ├── LockScreenOverlay.java        # Full-screen lock overlay
-    │   │   │   ├── FaceRegistrationDialog.java   # Face enrollment wizard
-    │   │   │   └── PinFallbackDialog.java        # PIN entry dialog
-    │   │   ├── config/
-    │   │   │   ├── AppConfig.java                # POJO config data model
-    │   │   │   └── ConfigManager.java            # JSON persistence + PIN hashing
-    │   │   └── service/
-    │   │       ├── AppLockerService.java         # Orchestrates monitor + recognition
-    │   │       └── SystemTrayService.java        # AWT system-tray integration
-    │   └── resources/
-    │       ├── haarcascades/                     # Haar cascade XML (extracted at runtime)
-    │       ├── styles/main.css                   # Dark-theme JavaFX stylesheet
-    │       ├── icons/app-icon.png                # Application icon
-    │       └── logback.xml                       # Logging configuration
-    └── test/
-        └── java/com/faceunlocker/
-            └── FaceUnlockerTest.java             # Unit tests (no OpenCV / no GUI)
-```
+- It hides windows. **It doesn't encrypt your files**, so they can still be opened from File Explorer or another program.
+- Someone signed in as you who knows what they're doing can get around it. For real protection, lock Windows (<kbd>Win</kbd> + <kbd>L</kbd>) and turn on BitLocker.
+- Programs running as administrator can't be hidden. Face puts its card on top and warns you.
+- A normal webcam can't see depth. The photo check is good, but a determined person with a video of you might fool it. A twin might too.
 
----
+## Your privacy
 
-## Architecture
+Face works offline and never sends anything anywhere. No pictures are saved. It keeps lists of numbers that describe your face, encrypted so that only your Windows account can read them. The camera is only on while a lock card is waiting for you, or while you're adding a face.
 
-### Offline Facial Recognition (`engine/`)
+## How well it works
 
-1. **Detection** — `CascadeClassifier` with the Haar frontal-face cascade detects faces in each BGR frame.  
-2. **Pre-processing** — Detected region is converted to greyscale and resized to 100 × 100 px.  
-3. **Recognition** — The LBPH (`LBPHFaceRecognizer`) model is trained on the pre-processed face images. At recognition time the model predicts a label and a confidence (distance) score; a score below **80** is treated as a successful match. *(Note: earlier documentation incorrectly described a histogram-correlation approach — the implementation has always used LBPH.)*  
-4. **Persistence** — Training images are saved as PNG files in `%APPDATA%\FaceUnlocker\samples\` and the trained model is saved as `face_model.yml`. Both are re-loaded at startup so registration survives restarts.
+I tested the recognition on [Labeled Faces in the Wild](https://en.wikipedia.org/wiki/Labeled_Faces_in_the_Wild), a public set of news photos. With 610 people learned from three photos each:
 
-### Windows Process Monitor (`monitor/`)
+| | |
+|---|---|
+| The right person, one photo | recognised 98.5% of the time |
+| The wrong person, one photo | let in 11 times out of 1,286,490 |
 
-- Polls `User32.GetForegroundWindow()` every 500 ms via JNA.  
-- Resolves the HWND → PID → full image path using `GetWindowThreadProcessId` + `Psapi.GetModuleFileNameExW`.  
-- Fires a `Consumer<String>` callback when a locked executable name is detected.
+The app wants four matching frames, not one. Webcams and lighting differ, so your numbers will too.
 
-### App Locker Service (`service/`)
+## Build it yourself
 
-- Starts `ProcessMonitor` and `FaceRecognitionEngine` on app launch.  
-- On trigger: shows `LockScreenOverlay` (full-screen, always-on-top) and starts the webcam.  
-- On successful recognition: hides the overlay, logs "GRANTED".  
-- PIN fallback if camera fails.
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
-### GUI (`ui/`)
-
-| Class | Purpose |
-|-------|---------|
-| `MainDashboard` | 3-tab BorderPane — Locked Apps, Face Registration, Access Log |
-| `LockScreenOverlay` | Full-screen UNDECORATED+ALWAYS_ON_TOP Stage; live camera preview |
-| `FaceRegistrationDialog` | Step-by-step enrollment (capture 20 samples → train LBPH) |
-| `PinFallbackDialog` | Password field → SHA-256 verify |
-
----
-
-## Prerequisites
-
-| Tool | Version | Download |
-|------|---------|----------|
-| JDK | 17+ | [Adoptium](https://adoptium.net) |
-| Maven | 3.9+ | [maven.apache.org](https://maven.apache.org) |
-| Launch4j | 3.50+ | [launch4j.sf.net](https://launch4j.sourceforge.net) _(packaging only)_ |
-| NSIS | 3.x | [nsis.sf.io](https://nsis.sourceforge.io) _(packaging only)_ |
-
----
-
-## Build Instructions
-
-### 1. Clone & compile
-
-```bash
-git clone https://github.com/raidingrain6/Face.git
+```powershell
+git clone https://github.com/raidingrain6/Face
 cd Face
-mvn clean package -DskipTests
+dotnet run --project src/Face                                    # run it
+dotnet test tests/Face.Tests --filter "Category!=Desktop"        # quick tests
+dotnet test tests/Face.Tests --filter "Category=Desktop"         # opens real windows for a minute
+dotnet publish src/Face -c Release -o out                        # makes Face.exe
 ```
 
-The fat JAR is produced at:
+| Folder | What's in it |
+|---|---|
+| `src/Face/Vision` | Camera, finding and comparing faces, the photo check |
+| `src/Face/Guard` | Spotting and hiding the windows of locked apps |
+| `src/Face/Core` | Rules, PIN, storage, installing |
+| `src/Face/UI` | Everything you see |
+| `tools/Measure` | Produces the numbers in the table above |
 
-```
-target/face-unlocker-1.0.0-jar-with-dependencies.jar
-```
+## Thanks to
 
-### 2. Run (development)
+[YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) finds faces, [SFace](https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface) compares them, and [Silent-Face-Anti-Spoofing](https://github.com/minivision-ai/Silent-Face-Anti-Spoofing) spots photos, all running on [ONNX Runtime](https://onnxruntime.ai). Details are in [THIRD-PARTY.md](THIRD-PARTY.md). The face in the pictures here is a drawing.
 
-```bash
-mvn javafx:run
-```
-
-Or directly:
-
-```bash
-java -jar target/face-unlocker-1.0.0-jar-with-dependencies.jar
-```
-
-### 3. Run tests
-
-```bash
-mvn test
-```
-
-### 4. Create Windows .exe launcher (Launch4j)
-
-```bash
-# Windows
-launch4j.exe launch4j-config.xml
-
-# macOS / Linux (via command-line Launch4j)
-java -jar /opt/launch4j/launch4j.jar launch4j-config.xml
-```
-
-Output: `target/FaceUnlocker.exe`
-
-### 5. Bundle a JRE (optional but recommended for a truly standalone installer)
-
-```bash
-# jlink (Java 17+) – creates a minimal 60 MB JRE
-jlink \
-  --module-path "$JAVA_HOME/jmods" \
-  --add-modules java.base,java.desktop,java.logging,java.sql,javafx.controls,javafx.fxml,javafx.swing \
-  --output jre \
-  --strip-debug \
-  --compress 2 \
-  --no-header-files \
-  --no-man-pages
-```
-
-### 6. Build the installer (NSIS)
-
-```bash
-cd installer
-makensis installer.nsi
-```
-
-Output: `installer/FaceUnlocker-Setup-1.0.0.exe`
-
----
-
-## Face Registration – Step by Step
-
-1. Open the dashboard and navigate to the **📷 Face Registration** tab.
-2. Click **📷 Register Face** — a dialog opens with a live webcam preview.
-3. Look directly at the camera and click **📸 Capture**. Repeat from slightly different angles.
-4. After **20 captures** the **Train Model** button becomes active — click it to train and save the LBPH model.
-5. The stats label on the tab updates to show the sample count and "Model trained: Yes ✓".
-
-If the camera is unavailable (no webcam detected) or the recognition engine fails to initialise, the **Capture** button is automatically disabled and the reason is shown in the dialog.
-
----
-
-## Configuration
-
-All settings are persisted as JSON at:
-
-```
-%APPDATA%\FaceUnlocker\config.json
-```
-
-Key fields:
-
-| Field | Default | Description |
-|-------|---------|-------------|
-| `lockedApps` | `[]` | List of locked executable names |
-| `pinHash` | `""` | SHA-256 of the fallback PIN |
-| `lockTimeoutSeconds` | `30` | Auto-dismiss lock screen after N seconds |
-| `startWithWindows` | `false` | Add to `HKCU\...\Run` |
-| `cameraIndex` | `0` | Webcam device index |
-
----
-
-## Privacy & Security
-
-- **No network calls** — zero internet access required or made.  
-- **Face data stays local** — stored only in `%APPDATA%\FaceUnlocker\samples\`.  
-- **PIN is hashed** — SHA-256 digest; the raw PIN is never written to disk.  
-- **No plaintext secrets** in source code or config files.
-
----
-
-## License
-
-MIT — see `LICENSE`.
+Face itself is under the [MIT licence](LICENSE).

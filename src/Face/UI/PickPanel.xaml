@@ -1,0 +1,12 @@
+<UserControl x:Class="Face.UI.PickPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <Button DockPanel.Dock="Right" Content="Browse…" Margin="8,0,0,0" Click="OnBrowse"/>
+      <TextBox x:Name="Search" Tag="Search your apps" AutomationProperties.Name="Search your apps" TextChanged="OnSearch"/>
+    </DockPanel>
+    <Grid>
+      <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsControl x:Name="List" VirtualizingPanel.IsVirtualizing="True"/></ScrollViewer>
+      <TextBlock x:Name="Empty" Style="{StaticResource Note}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="Looking for your apps…"/>
+    </Grid>
+  </DockPanel>
+</UserControl>
